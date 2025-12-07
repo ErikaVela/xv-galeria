@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>XV - Galería de Recuerdos</title>
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <header class="hero">
+    <div class="overlay"></div>
+    <div class="hero-content">
+      <h1>Mis XV Años</h1>
+      <p class="subtitle">☆☆Una noche mágica☆☆</p>
+      <div class="cover-actions">
+        <button id="openUploader">Subir fotos y videos</button>
+        <button id="showInvite">Ver invitación</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="invite" id="invite" hidden>
+      <h2>Invitación</h2>
+      <p>El recuerdo de un sueño que brilló para siempre. Te doy la bienvenida a la memoria de mis XV Años. Por favor, ¡comparte y revive los momentos que hicieron de esta, una noche mágica</p>
+      <div class="invite-actions">
+        <audio id="bgMusic" controls src="music/fiesta.mp3"></audio>
+        <img id="qrImg" alt="QR del evento">
+      </div>
+    </section>
+
+    <section class="uploader" id="uploader" hidden>
+      <h2>Sube tus recuerdos</h2>
+      <p>Selecciona fotos o videos (máx 200MB por archivo). Se necesita el código de acceso.</p>
+      <input id="accessCode" placeholder="Código de acceso (p. ej. XV2025)">
+      <input id="files" type="file" multiple accept=\"image/*,video/*\">
+      <button id="uploadBtn">Subir</button>
+      <div id="uploadResult"></div>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <h2>Galería</h2>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>Diseño: Rapunzel</small>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

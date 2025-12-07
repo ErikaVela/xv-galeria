@@ -1,0 +1,24 @@
+{
+  "name": "xv-kululu-like-gallery",
+  "version": "1.0.0",
+  "description": "Galería para XV años tipo Kululu - Backend + frontend estático servido por Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "helmet": "^7.0.0",
+    "mime-types": "^2.1.35",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.1"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  },
+  "author": "Creado por Vela",
+  "license": "MIT"
+}
