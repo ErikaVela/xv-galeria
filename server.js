@@ -78,3 +78,13 @@ app.get('/api/ping', (req, res) => res.json({ ok: true }));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Servidor iniciado en puerto', PORT));
+const cloudinary = require('cloudinary').v2;
+
+cloudinary.config({
+  cloud_name: 'dxf17gidn',
+  api_key: process.env.CLOUDINARY_KEY,
+  api_secret: process.env.CLOUDINARY_SECRET
+});
+
+module.exports = cloudinary;
+
