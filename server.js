@@ -61,6 +61,24 @@ app.get('/api/qr', async (req, res) => {
 });
 
 app.get('/api/ping', (req, res) => res.json({ ok: true }));
+// 🔹 Obtener imágenes de Cloudinary (galería)
+app.get('/gallery', async (req, res) => {
+  try {
+    const result = await cloudinary.search
+      .expression('folder:xv-galeria')
+      .sort_by('created_at', 'desc')
+      .max_results(50)
+      .execute();
+
+    const images = result.resources.map(file => ({
+      url: file.secure_url
+    }));
+
+    res.json(images);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Servidor iniciado en puerto', PORT));
