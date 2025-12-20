@@ -19,7 +19,32 @@ cloudinary.config({
    APP
 ======================= */
 const app = express();
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          "https://cdnjs.cloudflare.com"
+        ],
+        imgSrc: [
+          "'self'",
+          "data:",
+          "https://res.cloudinary.com"
+        ],
+        mediaSrc: [
+          "'self'",
+          "https://res.cloudinary.com"
+        ],
+        connectSrc: [
+          "'self'",
+          "https://api.cloudinary.com"
+        ]
+      }
+    }
+  })
+);
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
