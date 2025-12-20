@@ -2,77 +2,66 @@ const express = require('express');
 const multer = require('multer');
 const cors = require('cors');
 const helmet = require('helmet');
-const QRCode = require('qrcode');
-const cloudinary = require('cloudinary').v2;
-require('dotenv').config();
+const path = require('path');
 
 const app = express();
+const PORT = 3000;
+
+// Seguridad y middlewares
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Archivos públicos
 app.use('/', express.static('public'));
 
-// 🔹 Multer en memoria
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }
-});
+// Servir archivos subidos
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// 🔹 Cloudinary config
-cloudinary.config({
-  cloud_name: 'dxf17gidn',
-  api_key: process.env.CLOUDINARY_KEY,
-  api_secret: process.env.CLOUDINARY_SECRET
-});
-
-// 🔹 Subir imagen
-app.post('/upload', upload.single('image'), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ ok: false, message: 'No se envió archivo' });
+// 📌 Configuración de Multer (DISCO LOCAL)
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, 'uploads/photos');
+    } else if (file.mimetype.startsWith('video/')) {
+      cb(null, 'uploads/videos');
+    } else {
+      cb(new Error('Tipo de archivo no permitido'), false);
     }
-
-    const result = await cloudinary.uploader.upload(
-      `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
-      { folder: 'xv-galeria' }
-    );
-
-    res.json({ ok: true, url: result.secure_url });
-  } catch (error) {
-    res.status(500).json({ ok: false, error: error.message });
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = Date.now() + '-' + file.originalname;
+    cb(null, uniqueName);
   }
 });
 
-// 🔹 Galería
-app.get('/gallery', async (req, res) => {
-  try {
-    const result = await cloudinary.search
-      .expression('folder:xv-galeria')
-      .sort_by('created_at', 'desc')
-      .max_results(50)
-      .execute();
+const upload = multer({ storage });
 
-    const images = result.resources.map(img => ({
-      url: img.secure_url
-    }));
-
-    res.json(images);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+// 📤 Subir archivo
+app.post('/upload', upload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'No se subió ningún archivo' });
   }
+
+  res.json({
+    message: 'Archivo subido correctamente',
+    file: `/uploads/${req.file.filename}`,
+    type: req.file.mimetype
+  });
 });
 
-// 🔹 QR
-app.get('/api/qr', async (req, res) => {
-  const url = req.query.url || (req.protocol + '://' + req.get('host'));
-  const dataUrl = await QRCode.toDataURL(url);
-  const base64 = dataUrl.split(',')[1];
-  res.type('png').send(Buffer.from(base64, 'base64'));
+// 📥 Listar fotos y videos
+app.get('/files', (req, res) => {
+  const fs = require('fs');
+
+  const photos = fs.readdirSync('./uploads/photos');
+  const videos = fs.readdirSync('./uploads/videos');
+
+  res.json({ photos, videos });
 });
 
-// 🔹 Ping
-app.get('/api/ping', (req, res) => res.json({ ok: true }));
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Servidor iniciado en puerto', PORT));
+// 🚀 Iniciar servidor
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+});
