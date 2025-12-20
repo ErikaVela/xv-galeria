@@ -57,19 +57,3 @@
   <button type="submit">Subir</button>
 </form>
 
-<script>
-  const form = document.getElementById('form');
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const data = new FormData(form);
-
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      body: data
-    });
-
-    const json = await res.json();
-    console.log(json);
-  });
-</script>
