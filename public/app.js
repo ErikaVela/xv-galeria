@@ -38,9 +38,20 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i=0;i<files.length;i++) fd.append('files', files[i]);
     try {
       uploadResult.textContent = 'Subiendo...';
-      const res = await fetch(api.upload, { method: 'POST', body: fd, headers: { 'x-access-code': code } });
-      const j = await res.json();
-      if (!j.ok) throw new Error(j.message || 'Error al subir');
+      const res = await fetch(api.upload, {
+  method: 'POST',
+  headers: { 'x-access-code': code },
+  body: fd
+});
+
+if (!res.ok) {
+  const text = await res.text();
+  throw new Error(`HTTP ${res.status}: ${text}`);
+}
+
+const j = await res.json();
+if (!j.ok) throw new Error(j.message || 'Error al subir');
+
       uploadResult.textContent = 'Subida completa';
       filesInput.value = '';
       loadGallery();
@@ -62,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const v = document.createElement('video'); v.src = f.url; v.controls = true;
           div.appendChild(v);
         } else {
-          const img = document.createElement('img'); img.src = f.url; img.alt = f.filename;
+          const img = document.createElement('img'); img.src = f.url; img.alt = 'imagen';
           div.appendChild(img);
         }
         grid.appendChild(div);
