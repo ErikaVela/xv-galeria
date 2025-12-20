@@ -7,7 +7,7 @@ const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
 
 /* =======================
-   CONFIGURACIÓN CLOUDINARY
+   CLOUDINARY
 ======================= */
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -30,7 +30,7 @@ app.use('/', express.static('public'));
 ======================= */
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 200 * 1024 * 1024 } // 200MB
+  limits: { fileSize: 200 * 1024 * 1024 }
 });
 
 /* =======================
@@ -45,20 +45,24 @@ function checkAccess(req, res, next) {
     req.query?.accessCode;
 
   if (!code || code !== ACCESS_CODE) {
-    return res
-      .status(401)
-      .json({ ok: false, message: 'Código de acceso inválido' });
+    return res.status(401).json({
+      ok: false,
+      message: 'Código de acceso inválido'
+    });
   }
   next();
 }
 
 /* =======================
-   SUBIR ARCHIVOS A LA NUBE
+   SUBIR A CLOUDINARY
 ======================= */
 app.post('/api/upload', checkAccess, upload.array('files', 30), async (req, res) => {
   try {
     if (!req.files || !req.files.length) {
-      return res.status(400).json({ ok: false, message: 'No se recibieron archivos' });
+      return res.status(400).json({
+        ok: false,
+        message: 'No se recibieron archivos'
+      });
     }
 
     const uploaded = [];
@@ -67,7 +71,7 @@ app.post('/api/upload', checkAccess, upload.array('files', 30), async (req, res)
       const result = await new Promise((resolve, reject) => {
         cloudinary.uploader.upload_stream(
           {
-            folder: 'xv_galeria',
+            folder: 'xv_galeria', // ✅ MISMO NOMBRE
             resource_type: 'auto'
           },
           (error, result) => {
@@ -88,17 +92,20 @@ app.post('/api/upload', checkAccess, upload.array('files', 30), async (req, res)
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ ok: false, error: 'Error al subir archivos' });
+    res.status(500).json({
+      ok: false,
+      error: 'Error al subir archivos'
+    });
   }
 });
 
 /* =======================
-   LISTAR ARCHIVOS (GALERÍA)
+   LISTAR GALERÍA
 ======================= */
 app.get('/api/files', async (req, res) => {
   try {
     const result = await cloudinary.search
-      .expression('folder:xv-galeria')
+      .expression('folder:xv_galeria') // ✅ MISMO NOMBRE
       .sort_by('created_at', 'desc')
       .max_results(100)
       .execute();
@@ -111,7 +118,10 @@ app.get('/api/files', async (req, res) => {
     res.json({ ok: true, files });
 
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({
+      ok: false,
+      error: err.message
+    });
   }
 });
 
@@ -121,4 +131,25 @@ app.get('/api/files', async (req, res) => {
 app.get('/api/qr', async (req, res) => {
   const url = req.query.url || (req.protocol + '://' + req.get('host'));
   try {
-    const
+    const dataUrl = await QRCode.toDataURL(url);
+    const base64 = dataUrl.split(',')[1];
+    const buffer = Buffer.from(base64, 'base64');
+    res.type('png');
+    res.send(buffer);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+/* =======================
+   PING
+======================= */
+app.get('/api/ping', (req, res) => res.json({ ok: true }));
+
+/* =======================
+   SERVER
+======================= */
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
+});
