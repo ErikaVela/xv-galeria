@@ -91,12 +91,13 @@ app.post('/api/upload', checkAccess, upload.array('files', 30), async (req, res)
     res.json({ ok: true, files: uploaded });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      ok: false,
-      error: 'Error al subir archivos'
-    });
-  }
+  console.error('CLOUDINARY ERROR:', err);
+  res.status(500).json({
+    ok: false,
+    error: err.message || err
+  });
+}
+
 });
 
 /* =======================
